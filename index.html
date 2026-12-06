@@ -225,6 +225,76 @@ const C = {
   flowerB:  0xf0ede4
 };
 
+// ── procedural helpers (no external textures)
+function skyEnvTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 64;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 64);
+  grd.addColorStop(0.00, '#4a5a72');
+  grd.addColorStop(0.45, '#232b36');
+  grd.addColorStop(1.00, '#101216');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function noiseTexture(size, lo, hi) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  const img = g.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const v = lo + Math.random() * (hi - lo);
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function tintByHeight(geo, bottom, top) {
+  const pos = geo.attributes.position;
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox;
+  const span = Math.max(1e-6, max.y - min.y);
+  const cA = new THREE.Color(bottom), cB = new THREE.Color(top), t = new THREE.Color();
+  const arr = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const k = (pos.getY(i) - min.y) / span;
+    t.copy(cA).lerp(cB, k);
+    arr[i * 3] = t.r; arr[i * 3 + 1] = t.g; arr[i * 3 + 2] = t.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  return geo;
+}
+
+function contactShadow(radius, opacity) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(0,0,0,' + opacity + ')');
+  grd.addColorStop(0.55, 'rgba(0,0,0,' + (opacity * 0.45) + ')');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(radius * 2, radius * 2),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.renderOrder = 1;
+  return m;
+}
+
+scene.environment = skyEnvTexture();
+scene.environmentIntensity = 0.55;
+
 // ── lights
 const hemi = new THREE.HemisphereLight(0x334154, 0x1b1712, 2.35);
 scene.add(hemi);
@@ -233,6 +303,8 @@ const moon = new THREE.DirectionalLight(0xd6dcea, 2.3);
 moon.position.set(-9, 14, 7);
 moon.castShadow = true;
 moon.shadow.mapSize.set(512, 512);
+moon.shadow.normalBias = 0.03;
+moon.shadow.bias = -0.0004;
 moon.shadow.camera.near = 1;
 moon.shadow.camera.far = 45;
 const sc = moon.shadow.camera;
@@ -256,9 +328,15 @@ base.rotation.x = -Math.PI / 2;
 base.receiveShadow = true;
 scene.add(base);
 
+// 地面保持平整：位移版本在低模 + 硬阴影下会产生明显的色块，
+// 收益远小于代价，这里回到干净的平面。
+const lawnGeo = new THREE.CircleGeometry(15.5, 96);
 const lawn = new THREE.Mesh(
-  new THREE.CircleGeometry(15.5, 80),
-  new THREE.MeshStandardMaterial({ color: C.lawn, roughness: .95 })
+  lawnGeo,
+  new THREE.MeshStandardMaterial({
+    color: C.lawn, roughness: 1,
+    roughnessMap: noiseTexture(128, 120, 255)
+  })
 );
 lawn.rotation.x = -Math.PI / 2;
 lawn.position.y = 0.02;
@@ -268,11 +346,15 @@ scene.add(lawn);
 // ── pond
 const pond = new THREE.Mesh(
   new THREE.CircleGeometry(2.9, 72),
-  new THREE.MeshStandardMaterial({ color: C.water, roughness: .18, metalness: .35 })
+  new THREE.MeshPhysicalMaterial({
+    color: C.water, roughness: .07, metalness: 0,
+    clearcoat: 1, clearcoatRoughness: .06,
+    envMapIntensity: 1.6, reflectivity: 1
+  })
 );
 pond.rotation.x = -Math.PI / 2;
 pond.scale.set(1.25, 1, .78);
-pond.position.set(-3.4, 0.05, -2.2);
+pond.position.set(-3.4, 0.10, -2.2);
 pond.receiveShadow = true;
 scene.add(pond);
 
@@ -282,7 +364,7 @@ const rim = new THREE.Mesh(
 );
 rim.rotation.x = -Math.PI / 2;
 rim.scale.set(1.25, 1, .78);
-rim.position.set(-3.4, 0.06, -2.2);
+rim.position.set(-3.4, 0.11, -2.2);
 scene.add(rim);
 
 // ── stepping stones
@@ -301,8 +383,12 @@ for (let i = 0; i < 8; i++) {
 
 // ── trees
 const leafMats = [
-  new THREE.MeshStandardMaterial({ color: C.leaf, roughness: .9, flatShading: true }),
-  new THREE.MeshStandardMaterial({ color: C.leaf2, roughness: .9, flatShading: true })
+  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, flatShading: true }),
+  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, flatShading: true })
+];
+const leafRamp = [
+  ['#4c5f3f', '#c6dba2'],
+  ['#3f5142', '#a5bd88']
 ];
 function makeTree(x, z, scale, tint) {
   const g = new THREE.Group();
@@ -317,7 +403,8 @@ function makeTree(x, z, scale, tint) {
   const mat = leafMats[tint];
   const blobs = [[0, 2.35, 0, 1.05], [-.62, 2.0, .18, .72], [.58, 2.12, -.22, .66], [.1, 2.9, .1, .6]];
   for (const [bx, by, bz, br] of blobs) {
-    const f = new THREE.Mesh(new THREE.IcosahedronGeometry(br, 2), mat);
+    const geo = tintByHeight(new THREE.IcosahedronGeometry(br, 2), leafRamp[tint][0], leafRamp[tint][1]);
+    const f = new THREE.Mesh(geo, mat);
     f.position.set(bx, by, bz);
     f.castShadow = true;
     f.receiveShadow = true;
