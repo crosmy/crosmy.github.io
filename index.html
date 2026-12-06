@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14141a">
+<meta name="theme-color" content="#14161a">
 <meta name="robots" content="noindex, nofollow">
 <title>WA</title>
 <style>
   :root{
-    --bg:#14141a;
+    --bg:#14161a;
     --ink:#f2efe8;
     --muted:#8f8a80;
     --line:rgba(242,239,232,.13);
-    --gold:#d9c9a3;
+    --gold:#d9ba83;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -22,12 +22,10 @@
     -webkit-font-smoothing:antialiased; overflow-x:hidden;
   }
 
-  /* ---------- top bar ---------- */
   .top{
     position:fixed; inset:0 0 auto 0; z-index:40;
     display:flex; align-items:center; justify-content:space-between;
-    padding:22px 34px;
-    background:linear-gradient(var(--bg) 34%, transparent);
+    padding:22px 34px; background:linear-gradient(var(--bg) 34%, transparent);
   }
   .brand{font-size:15px}
   .brand b{font-weight:600}
@@ -35,88 +33,51 @@
   .nav{display:flex; align-items:center; gap:26px; font-size:14px}
   .nav a{color:var(--muted); text-decoration:none; transition:color .2s}
   .nav a:hover{color:var(--ink)}
-  .chip{
-    display:inline-flex; align-items:center; gap:7px;
-    border:1px solid var(--line); border-radius:999px;
-    padding:6px 12px; color:var(--muted); font-size:12.5px;
-    background:rgba(255,255,255,.02);
-  }
+  .chip{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line);
+    border-radius:999px; padding:6px 12px; color:var(--muted); font-size:12.5px;
+    background:rgba(255,255,255,.02)}
   .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
 
-  /* ---------- hero ---------- */
-  .hero{
-    position:relative; min-height:100svh; display:flex; flex-direction:column;
-    padding:150px 34px 0; overflow:hidden;
-  }
-  .hero::before{
-    content:""; position:absolute; inset:0; pointer-events:none;
+  .hero{position:relative; min-height:100svh; padding:150px 34px 0; overflow:hidden}
+  canvas#garden{position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0}
+  .veil{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
     background:
-      radial-gradient(900px 520px at 70% 20%, rgba(217,201,163,.09), transparent 64%),
-      radial-gradient(800px 460px at 8% 4%, rgba(126,146,196,.06), transparent 60%);
+      radial-gradient(760px 420px at 22% 18%, rgba(20,22,26,.92), rgba(20,22,26,0) 70%),
+      linear-gradient(to bottom, rgba(20,22,26,.86) 0%, rgba(20,22,26,0) 34%, rgba(20,22,26,0) 62%, rgba(20,22,26,.55) 88%, var(--bg) 100%);
   }
-  .grid{
-    position:absolute; inset:0; pointer-events:none; opacity:.45;
-    background-image:linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size:88px 88px;
-    mask-image:radial-gradient(circle at 50% 26%, #000 0%, transparent 76%);
-    -webkit-mask-image:radial-gradient(circle at 50% 26%, #000 0%, transparent 76%);
-  }
-  .moon{
-    position:absolute; right:17%; top:11%; width:186px; height:186px; border-radius:50%;
-    background:radial-gradient(circle at 36% 32%, #f6edd6, #d3bc8a 44%, #79694a 76%, #38301f 100%);
-    box-shadow:0 0 90px 26px rgba(217,201,163,.10), inset -14px -18px 40px rgba(0,0,0,.5);
-    filter:blur(1px);
-  }
-  .cloud{position:absolute; border-radius:999px; filter:blur(18px);
-    background:radial-gradient(circle at 50% 50%, rgba(242,239,232,.18), rgba(242,239,232,0) 70%);}
-  .c1{width:340px;height:120px; right:8%; top:28%; opacity:.5}
-  .c2{width:220px;height:90px; right:32%; top:7%; opacity:.3}
 
-  .copy{position:relative; z-index:3; max-width:620px}
+  .copy{position:relative; z-index:3; max-width:600px}
   .eyebrow{font-size:13px; color:var(--muted); margin:0 0 18px}
   h1{font-size:clamp(38px,5.4vw,66px); line-height:1.06; letter-spacing:-.028em; font-weight:600; margin:0 0 24px}
   h1 em{font-style:normal; color:var(--gold)}
-  .lede{color:#b9b3a8; font-size:16px; max-width:430px; margin:0}
+  .lede{color:#b9b3a8; font-size:16px; max-width:420px; margin:0}
 
-  /* ---------- city ---------- */
-  .sky{position:absolute; left:0; right:0; bottom:0; height:84%; z-index:1; pointer-events:none}
-  .sky svg{width:100%; height:100%; display:block}
-  .haze{
-    position:absolute; left:0; right:0; bottom:0; height:84%; z-index:2; pointer-events:none;
-    background:linear-gradient(to bottom, rgba(20,20,26,0) 0%, rgba(20,20,26,.10) 42%, rgba(20,20,26,.72) 88%, var(--bg) 100%);
-  }
-
-  /* ---------- sections ---------- */
   section{position:relative; z-index:3; padding:110px 34px}
   .wrap{max-width:1000px; margin:0 auto}
-  .label{
-    font-size:12px; letter-spacing:.16em; text-transform:uppercase;
-    color:var(--muted); margin:0 0 34px; display:flex; align-items:center; gap:14px;
-  }
+  .label{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted);
+    margin:0 0 34px; display:flex; align-items:center; gap:14px}
   .label::after{content:""; flex:1; height:1px; background:var(--line)}
   h2{font-size:clamp(24px,3vw,34px); letter-spacing:-.02em; margin:0 0 22px; font-weight:600}
   p{color:#b9b3a8; margin:0 0 18px; max-width:640px}
 
   .items{margin-top:10px}
-  .item{
-    display:grid; grid-template-columns:52px 1fr; gap:22px;
-    padding:26px 0; border-top:1px solid var(--line); transition:opacity .25s;
-  }
+  .item{display:grid; grid-template-columns:52px 1fr; gap:22px; padding:26px 0;
+    border-top:1px solid var(--line); transition:opacity .25s}
   .items:hover .item{opacity:.55}
   .items .item:hover{opacity:1}
   .item i{font-style:normal; color:var(--muted); font-size:13px; padding-top:5px;
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   .item strong{display:block; font-weight:600; font-size:18px; margin-bottom:6px}
   .item span{color:var(--muted); font-size:15px}
-  a.link{color:var(--gold); text-decoration:none; border-bottom:1px solid rgba(217,201,163,.35)}
+  a.link{color:var(--gold); text-decoration:none; border-bottom:1px solid rgba(217,186,131,.35)}
   a.link:hover{border-bottom-color:var(--gold)}
 
-  /* ---------- dock ---------- */
   .dock{
-    position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
-    z-index:50; display:flex; align-items:center; gap:6px;
-    padding:7px 9px; border:1px solid var(--line); border-radius:999px;
-    background:rgba(20,20,26,.82); backdrop-filter:blur(14px);
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:50;
+    display:flex; align-items:center; gap:6px; padding:7px 9px;
+    border:1px solid var(--line); border-radius:999px;
+    background:rgba(20,22,26,.93);
     box-shadow:0 20px 50px rgba(0,0,0,.55);
   }
   .dock a{display:flex; align-items:center; gap:9px; padding:9px 15px; border-radius:999px;
@@ -128,20 +89,17 @@
   .dock a:hover .key{color:var(--ink); border-color:rgba(242,239,232,.3)}
   .dock .go{color:var(--muted); padding:9px 12px}
 
-  /* ---------- footer ---------- */
-  footer{
-    position:relative; z-index:3; padding:0 34px 120px;
+  footer{position:relative; z-index:3; padding:0 34px 120px;
     display:flex; align-items:flex-end; justify-content:space-between;
-    color:var(--muted); font-size:12.5px;
-  }
+    color:var(--muted); font-size:12.5px}
   footer .r{text-align:right}
-  .arrow{display:block; width:1px; height:46px; margin:0 auto; background:linear-gradient(var(--muted), transparent)}
+  .arrow{display:block; width:1px; height:46px; margin:0 auto;
+    background:linear-gradient(var(--muted), transparent)}
 
   @media (max-width:720px){
     .top{padding:16px 18px}
     .nav a{display:none}
     .hero{padding:120px 20px 0}
-    .moon{width:132px;height:132px;right:8%;top:9%}
     section{padding:80px 20px}
     .item{grid-template-columns:38px 1fr; gap:14px}
     .dock a{padding:8px 11px; font-size:12.5px}
@@ -163,19 +121,13 @@
 </header>
 
 <div class="hero">
-  <div class="grid"></div>
-  <div class="moon"></div>
-  <div class="cloud c1"></div>
-  <div class="cloud c2"></div>
-
+  <canvas id="garden"></canvas>
+  <div class="veil"></div>
   <div class="copy">
     <p class="eyebrow">Hello，我是 WA。</p>
     <h1>做些小东西，<br>顺便<em>记下过程</em>。</h1>
     <p class="lede">喜欢把重复的事情压成一条命令。这里放做出来的，和一些还没做完的。</p>
   </div>
-
-  <div class="sky"><svg id="skyline" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice"></svg></div>
-  <div class="haze"></div>
 </div>
 
 <section id="about">
@@ -183,7 +135,7 @@
     <p class="label">关于</p>
     <h2>动手比讨论管用。</h2>
     <p>平时自己折腾点小工具，能省一步是一步。做东西的过程比结果更有意思，所以顺手把走通的和走不通的都记下来。</p>
-    <p>这个页面本身就是个例子：单文件、无依赖，改起来比搭一整套博客快。</p>
+    <p>这个页面本身就是个例子：一个文件 + 一个 3D 场景，没有框架，改起来比搭一整套博客快。</p>
   </div>
 </section>
 
@@ -192,7 +144,7 @@
     <p class="label">在做的事</p>
     <div class="items">
       <div class="item"><i>01</i><div><strong>一个还在写的小工具</strong><span>目标是把重复的事压缩成一条命令。</span></div></div>
-      <div class="item"><i>02</i><div><strong>这个页面</strong><span>深色底、一行命令发布，随时改随时生效。</span></div></div>
+      <div class="item"><i>02</i><div><strong>这个花园</strong><span>用 three.js 摆出来的一片夜晚：水、树、灯，会跟着鼠标轻微动。</span></div></div>
       <div class="item"><i>03</i><div><strong>零散的笔记</strong><span>想到哪儿写到哪儿，暂时不打算整理成体系。</span></div></div>
     </div>
   </div>
@@ -216,76 +168,383 @@
 <footer>
   <div>© 2026 WA</div>
   <a class="arrow" href="#about" aria-label="向下"></a>
-  <div class="r">单个文件 / 无依赖 / GitHub Pages</div>
+  <div class="r">单个页面 / three.js / GitHub Pages</div>
 </footer>
 
-<script>
-(function(){
-  var svg = document.getElementById('skyline');
-  var W = 1600, H = 560, floor = H;
-  var seed = 20261206;
-  function rnd(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
-  var out = [];
+<script type="module">
+import * as THREE from './vendor/three.module.js';
 
-  out.push('<rect x="0" y="'+(floor-190)+'" width="'+W+'" height="190" fill="url(#horizon)"/>');
+const canvas = document.getElementById('garden');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x14161a);
+scene.fog = new THREE.Fog(0x14161a, 24, 46);
 
-  function row(floorY, hMin, hMax, dim, gap) {
-    var x = -60 - rnd() * 40;
-    while (x < W + 60) {
-      var w = 46 + Math.floor(rnd() * 78);
-      var h = hMin + Math.floor(rnd() * (hMax - hMin));
-      var d = Math.round(w * 0.46);
-      var top = floorY - h;
-      var dy = Math.round(d * 0.52);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+const DPR_CAP = 1.5;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.28;
 
-      var front = 'rgb(' + Math.round(46*dim) + ',' + Math.round(45*dim) + ',' + Math.round(55*dim) + ')';
-      var side  = 'rgb(' + Math.round(27*dim) + ',' + Math.round(26*dim) + ',' + Math.round(35*dim) + ')';
-      var cap   = 'rgb(' + Math.round(104*dim) + ',' + Math.round(97*dim) + ',' + Math.round(84*dim) + ')';
+// ── camera: 3/4 axonometric framing, matches the reference's "look down at a plot" view
+const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 120);
+const CAM_HOME = new THREE.Vector3(17.5, 13.5, 17.5);
+const CAM_TARGET = new THREE.Vector3(1.6, 0.6, 1.4);
+camera.position.copy(CAM_HOME);
+camera.lookAt(CAM_TARGET);
 
-      out.push('<polygon points="'+(x+w)+','+top+' '+(x+w+d)+','+(top-dy)+' '+(x+w+d)+','+(floorY-dy)+' '+(x+w)+','+floorY+'" fill="'+side+'"/>');
-      out.push('<polygon points="'+x+','+top+' '+(x+d)+','+(top-dy)+' '+(x+w+d)+','+(top-dy)+' '+(x+w)+','+top+'" fill="'+cap+'"/>');
-      out.push('<rect x="'+x+'" y="'+top+'" width="'+w+'" height="'+h+'" fill="'+front+'"/>');
-      out.push('<rect x="'+x+'" y="'+top+'" width="'+w+'" height="1.4" fill="rgba(217,201,163,'+(0.20*dim).toFixed(2)+')"/>');
+// ── palette (lifted from the reference site's real values)
+const C = {
+  ground:   0x232d26,
+  lawn:     0x2e3d34,
+  path:     0x6b6f66,
+  water:    0x9ec7cb,
+  hedge:    0x74817a,
+  leaf:     0xa8c08a,
+  leaf2:    0x7d9668,
+  trunk:    0x6b5a45,
+  bench:    0x8a6f52,
+  gold:     0xdfb573,
+  cream:    0xefe7d5,
+  flowerA:  0xe7b6a8,
+  flowerB:  0xf0ede4
+};
 
-      var cols = Math.max(1, Math.floor(w / 17));
-      var rows = Math.max(1, Math.floor(h / 27));
-      for (var c = 0; c < cols; c++) {
-        for (var r = 0; r < rows; r++) {
-          if (rnd() > 0.30) continue;
-          var wx = x + 8 + c * 17, wy = top + 11 + r * 27;
-          if (wx + 5 > x + w - 4) continue;
-          var lit = rnd();
-          var col = lit > 0.72
-            ? 'rgba(226,203,158,' + (0.55 + rnd()*0.40).toFixed(2) + ')'
-            : 'rgba(190,196,214,' + (0.10 + rnd()*0.18).toFixed(2) + ')';
-          out.push('<rect x="'+wx+'" y="'+wy+'" width="5" height="9" rx="1" fill="'+col+'"/>');
-        }
-      }
-      x += w + d + gap + Math.floor(rnd() * 10);
+// ── lights
+const hemi = new THREE.HemisphereLight(0x334154, 0x1b1712, 2.35);
+scene.add(hemi);
+
+const moon = new THREE.DirectionalLight(0xd6dcea, 2.3);
+moon.position.set(-9, 14, 7);
+moon.castShadow = true;
+moon.shadow.mapSize.set(512, 512);
+moon.shadow.camera.near = 1;
+moon.shadow.camera.far = 45;
+const sc = moon.shadow.camera;
+sc.left = -16; sc.right = 16; sc.top = 16; sc.bottom = -16;
+scene.add(moon);
+
+const fill = new THREE.DirectionalLight(0xdfb573, 0.55);
+fill.position.set(8, 5, -6);
+scene.add(fill);
+
+const warm = new THREE.PointLight(0xffc98b, 26, 20, 2);
+warm.position.set(4.5, 3.2, 5.5);
+scene.add(warm);
+
+// ── ground
+const base = new THREE.Mesh(
+  new THREE.CircleGeometry(34, 96),
+  new THREE.MeshStandardMaterial({ color: C.ground, roughness: 1 })
+);
+base.rotation.x = -Math.PI / 2;
+base.receiveShadow = true;
+scene.add(base);
+
+const lawn = new THREE.Mesh(
+  new THREE.CircleGeometry(15.5, 80),
+  new THREE.MeshStandardMaterial({ color: C.lawn, roughness: .95 })
+);
+lawn.rotation.x = -Math.PI / 2;
+lawn.position.y = 0.02;
+lawn.receiveShadow = true;
+scene.add(lawn);
+
+// ── pond
+const pond = new THREE.Mesh(
+  new THREE.CircleGeometry(2.9, 48),
+  new THREE.MeshStandardMaterial({ color: C.water, roughness: .18, metalness: .35 })
+);
+pond.rotation.x = -Math.PI / 2;
+pond.scale.set(1.25, 1, .78);
+pond.position.set(-3.4, 0.05, -2.2);
+pond.receiveShadow = true;
+scene.add(pond);
+
+const rim = new THREE.Mesh(
+  new THREE.RingGeometry(2.86, 3.16, 48),
+  new THREE.MeshStandardMaterial({ color: 0x3d4a44, roughness: 1 })
+);
+rim.rotation.x = -Math.PI / 2;
+rim.scale.set(1.25, 1, .78);
+rim.position.set(-3.4, 0.06, -2.2);
+scene.add(rim);
+
+// ── stepping stones
+const stoneMat = new THREE.MeshStandardMaterial({ color: C.path, roughness: .9 });
+for (let i = 0; i < 8; i++) {
+  const t = i / 7;
+  const s2 = new THREE.Mesh(new THREE.CylinderGeometry(.4, .44, .1, 7), stoneMat);
+  s2.position.set(6.4 - t * 7.4, 0.05, 5.2 - t * 2.6 - Math.sin(t * 3.1) * 0.5);
+  s2.rotation.y = i * 0.7;
+  s2.receiveShadow = true;
+  s2.castShadow = true;
+  scene.add(s2);
+}
+
+// ── (hedge removed: read as a fence strip at the frame edge)
+
+// ── trees
+const leafMats = [
+  new THREE.MeshStandardMaterial({ color: C.leaf, roughness: .9 }),
+  new THREE.MeshStandardMaterial({ color: C.leaf2, roughness: .9 })
+];
+function makeTree(x, z, scale, tint) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(.13, .19, 1.9, 7),
+    new THREE.MeshStandardMaterial({ color: C.trunk, roughness: 1 })
+  );
+  trunk.position.y = .95;
+  trunk.castShadow = true;
+  g.add(trunk);
+
+  const mat = leafMats[tint];
+  const blobs = [[0, 2.35, 0, 1.05], [-.62, 2.0, .18, .72], [.58, 2.12, -.22, .66], [.1, 2.9, .1, .6]];
+  for (const [bx, by, bz, br] of blobs) {
+    const f = new THREE.Mesh(new THREE.IcosahedronGeometry(br, 1), mat);
+    f.position.set(bx, by, bz);
+    f.castShadow = true;
+    f.receiveShadow = true;
+    g.add(f);
+  }
+  g.position.set(x, 0, z);
+  g.scale.setScalar(scale);
+  g.userData.phase = Math.random() * Math.PI * 2;
+  scene.add(g);
+  return g;
+}
+const trees = [
+  makeTree(5.2, -3.4, 1.15, 0),
+  makeTree(-6.4, 2.6, 0.95, 1),
+  makeTree(2.0, -6.2, 1.0, 0),
+  makeTree(7.4, 2.2, 0.8, 1),
+  makeTree(-7.6, -4.6, 0.85, 0)
+];
+
+// ── lantern
+const lantern = new THREE.Group();
+const post = new THREE.Mesh(
+  new THREE.CylinderGeometry(.07, .09, 3.1, 8),
+  new THREE.MeshStandardMaterial({ color: 0x2f3330, roughness: .8, metalness: .3 })
+);
+post.position.y = 1.55;
+post.castShadow = true;
+lantern.add(post);
+
+const globe = new THREE.Mesh(
+  new THREE.SphereGeometry(.26, 24, 18),
+  new THREE.MeshStandardMaterial({ color: C.gold, emissive: C.gold, emissiveIntensity: 0.85, roughness: .5 })
+);
+globe.position.y = 3.15;
+lantern.add(globe);
+
+const lampLight = new THREE.PointLight(0xffb870, 7, 12, 2);
+lampLight.position.set(0, 3.15, 0);
+lampLight.castShadow = false;
+lantern.add(lampLight);
+
+lantern.position.set(3.1, 0, 5.0);
+scene.add(lantern);
+
+// ── bench
+const bench = new THREE.Group();
+const woodMat = new THREE.MeshStandardMaterial({ color: C.bench, roughness: .85 });
+const seat = new THREE.Mesh(new THREE.BoxGeometry(2.1, .14, .66), woodMat);
+seat.position.y = .52; seat.castShadow = true; seat.receiveShadow = true;
+bench.add(seat);
+for (const sx of [-0.82, 0.82]) {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(.14, .52, .56), woodMat);
+  leg.position.set(sx, .26, 0);
+  leg.castShadow = true;
+  bench.add(leg);
+}
+bench.position.set(1.2, 0, -7.2);
+bench.rotation.y = 0.12;
+scene.add(bench);
+
+// ── rocks
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x50574f, roughness: 1 });
+for (let i = 0; i < 5; i++) {
+  const a = 1.1 + i * 0.38;
+  const r = 3.9 + (i % 2) * 0.5;
+  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3 + Math.random() * 0.22, 0), rockMat);
+  rock.position.set(-3.4 + Math.cos(a) * r, 0.16, -2.2 + Math.sin(a) * r * 0.78);
+  rock.rotation.set(Math.random(), Math.random(), Math.random());
+  rock.castShadow = true; rock.receiveShadow = true;
+  scene.add(rock);
+}
+
+// ── flowers (instanced: 90 meshes -> 3 draw calls)
+const flowerGeo = new THREE.IcosahedronGeometry(.07, 0);
+const flowerMats = [
+  new THREE.MeshStandardMaterial({ color: C.flowerA, roughness: .8 }),
+  new THREE.MeshStandardMaterial({ color: C.flowerB, roughness: .8 }),
+  new THREE.MeshStandardMaterial({ color: C.gold, roughness: .7, emissive: C.gold, emissiveIntensity: .25 })
+];
+const flowerCounts = [0, 0, 0];
+const flowerSpots = [];
+for (let i = 0; i < 90; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const r = 3.6 + Math.random() * 4.6;
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  if (Math.hypot(x + 3.4, z + 2.2) < 3.4) continue;
+  const k = i % 3;
+  flowerCounts[k]++;
+  flowerSpots.push([k, x, .06 + Math.random() * .05, z]);
+}
+const dummy = new THREE.Object3D();
+for (let m = 0; m < 3; m++) {
+  if (!flowerCounts[m]) continue;
+  const inst = new THREE.InstancedMesh(flowerGeo, flowerMats[m], flowerCounts[m]);
+  let n = 0;
+  for (const [k, x, y, z] of flowerSpots) {
+    if (k !== m) continue;
+    dummy.position.set(x, y, z);
+    dummy.updateMatrix();
+    inst.setMatrixAt(n++, dummy.matrix);
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  scene.add(inst);
+}
+
+// ── fireflies
+const flyGeo = new THREE.SphereGeometry(.045, 8, 6);
+const flyMat = new THREE.MeshBasicMaterial({ color: 0xffe2b0 });
+const flies = [];
+for (let i = 0; i < 26; i++) {
+  const f = new THREE.Mesh(flyGeo, flyMat);
+  f.position.set((Math.random() - .5) * 16, .6 + Math.random() * 3.4, (Math.random() - .5) * 16);
+  f.userData = { ox: f.position.x, oy: f.position.y, oz: f.position.z, ph: Math.random() * 9, sp: .3 + Math.random() * .5 };
+  scene.add(f);
+  flies.push(f);
+}
+
+// ── resize
+function resize() {
+  const w = canvas.clientWidth || window.innerWidth;
+  const h = canvas.clientHeight || window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // keep the plot framed on narrow screens
+  const zoomOut = w < 900 ? 1.42 : 1;
+  camera.position.copy(CAM_HOME).multiplyScalar(zoomOut);
+  camera.lookAt(CAM_TARGET);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ── pointer parallax
+const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+window.addEventListener('pointermove', (e) => {
+  ptr.tx = (e.clientX / window.innerWidth - .5) * 2;
+  ptr.ty = (e.clientY / window.innerHeight - .5) * 2;
+});
+
+// ── diagnostics: open /garden/?debug=1
+const DEBUG = new URLSearchParams(location.search).has('debug');
+let dbgEl = null, dbgFrames = 0, dbgLast = performance.now(), dbgFps = 0;
+const gl = renderer.getContext();
+const dbgExt = gl.getExtension('WEBGL_debug_renderer_info');
+const GPU_NAME = dbgExt ? gl.getParameter(dbgExt.UNMASKED_RENDERER_WEBGL) : 'unavailable';
+
+if (DEBUG) {
+  dbgEl = document.createElement('div');
+  dbgEl.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;font:12px/1.6 ui-monospace,Menlo,monospace;color:#d9ba83;background:rgba(0,0,0,.82);padding:10px 12px;border-radius:8px;white-space:pre;pointer-events:none';
+  document.body.appendChild(dbgEl);
+  dbgEl.textContent = 'GPU   ' + GPU_NAME.slice(0, 62) + '\nFPS   ... measuring';
+}
+
+const clock = new THREE.Clock();
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let heroVisible = true;
+new IntersectionObserver((entries) => {
+  heroVisible = entries[0].isIntersecting;
+}, { threshold: 0.02 }).observe(canvas);
+
+// adaptive quality: if frames stay slow, drop resolution and shadows once
+let frames = 0, slowStart = 0, degraded = false;
+function degrade() {
+  if (degraded) return;
+  degraded = true;
+  renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = false;
+  scene.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+  renderer.shadowMap.needsUpdate = true;
+}
+
+function tick() {
+  requestAnimationFrame(tick);
+  if (!heroVisible) { clock.getDelta(); return; }
+
+  const dt = clock.getDelta();
+  frames++;
+  if (!degraded && frames > 30) {
+    if (dt > 0.034) { if (!slowStart) slowStart = performance.now(); }
+    else slowStart = 0;
+    if (slowStart && performance.now() - slowStart > 1500) degrade();
+  }
+
+  const t = clock.elapsedTime;
+  if (!reduceMotion) {
+    ptr.x += (ptr.tx - ptr.x) * .045;
+    ptr.y += (ptr.ty - ptr.y) * .045;
+  }
+  camera.position.set(
+    CAM_HOME.x + ptr.x * 1.6,
+    CAM_HOME.y - ptr.y * 0.9,
+    CAM_HOME.z + ptr.x * 0.6
+  );
+  if (window.innerWidth < 900) camera.position.multiplyScalar(1.42);
+  camera.lookAt(CAM_TARGET);
+
+  if (!reduceMotion) {
+    for (const tree of trees) {
+      tree.rotation.z = Math.sin(t * .7 + tree.userData.phase) * .012;
+    }
+    globe.material.emissiveIntensity = 0.8 + Math.sin(t * 2.4) * .1;
+    lampLight.intensity = 6.6 + Math.sin(t * 2.4) * 0.8;
+
+    for (const f of flies) {
+      const d = f.userData;
+      f.position.x = d.ox + Math.sin(t * d.sp + d.ph) * .7;
+      f.position.y = d.oy + Math.sin(t * d.sp * 1.3 + d.ph) * .35;
+      f.position.z = d.oz + Math.cos(t * d.sp * .9 + d.ph) * .7;
     }
   }
 
-  row(floor - 52, 120, 300, 0.62, 4);   // far row
-  row(floor, 190, 430, 1.0, 6);        // near row
+  renderer.render(scene, camera);
 
-  out.push('<rect x="0" y="'+(floor-1)+'" width="'+W+'" height="1" fill="rgba(242,239,232,.14)"/>');
+  if (DEBUG) {
+    dbgFrames++;
+    const now = performance.now();
+    if (now - dbgLast >= 500) {
+      dbgFps = Math.round(dbgFrames * 1000 / (now - dbgLast));
+      dbgFrames = 0; dbgLast = now;
+      const info = renderer.info.render;
+      dbgEl.textContent =
+        'GPU   ' + GPU_NAME.slice(0, 62) + '\n' +
+        'FPS   ' + dbgFps + '\n' +
+        'calls ' + info.calls + '   tris ' + info.triangles + '\n' +
+        'size  ' + canvas.width + 'x' + canvas.height + '  dpr ' + renderer.getPixelRatio() + '\n' +
+        'shadows ' + (renderer.shadowMap.enabled ? 'on' : 'off');
+    }
+  }
+}
+tick();
 
-  svg.innerHTML =
-    '<defs><linearGradient id="horizon" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0%" stop-color="#14141a" stop-opacity="0"/>' +
-    '<stop offset="70%" stop-color="#d9c9a3" stop-opacity=".07"/>' +
-    '<stop offset="100%" stop-color="#14141a" stop-opacity="0"/>' +
-    '</linearGradient></defs>' + out.join('');
-
-  var map = {x:'#about', y:'#works', z:'#contact'};
-  document.addEventListener('keydown', function(e){
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var t = map[e.key.toLowerCase()];
-    if (!t) return;
-    var el = document.querySelector(t);
-    if (el) el.scrollIntoView({behavior:'smooth'});
-  });
-})();
+// ── keyboard
+const map = { x: '#about', y: '#works', z: '#contact' };
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = map[e.key.toLowerCase()];
+  if (!t) return;
+  const el = document.querySelector(t);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+});
 </script>
 </body>
 </html>
