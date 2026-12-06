@@ -171,8 +171,15 @@
   <div class="r">单个页面 / three.js / GitHub Pages</div>
 </footer>
 
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
 <script type="module">
-import * as THREE from './vendor/three.module.js';
+import * as THREE from 'three';
+import { EffectComposer } from './vendor/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
 
 const canvas = document.getElementById('garden');
 const scene = new THREE.Scene();
@@ -193,6 +200,13 @@ const CAM_HOME = new THREE.Vector3(17.5, 13.5, 17.5);
 const CAM_TARGET = new THREE.Vector3(1.6, 0.6, 1.4);
 camera.position.copy(CAM_HOME);
 camera.lookAt(CAM_TARGET);
+
+// ③ post-processing: bloom for the lantern / fireflies, tone-mapped output
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.52, 0.45, 0.82);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
 
 // ── palette (lifted from the reference site's real values)
 const C = {
@@ -253,7 +267,7 @@ scene.add(lawn);
 
 // ── pond
 const pond = new THREE.Mesh(
-  new THREE.CircleGeometry(2.9, 48),
+  new THREE.CircleGeometry(2.9, 72),
   new THREE.MeshStandardMaterial({ color: C.water, roughness: .18, metalness: .35 })
 );
 pond.rotation.x = -Math.PI / 2;
@@ -287,13 +301,13 @@ for (let i = 0; i < 8; i++) {
 
 // ── trees
 const leafMats = [
-  new THREE.MeshStandardMaterial({ color: C.leaf, roughness: .9 }),
-  new THREE.MeshStandardMaterial({ color: C.leaf2, roughness: .9 })
+  new THREE.MeshStandardMaterial({ color: C.leaf, roughness: .9, flatShading: true }),
+  new THREE.MeshStandardMaterial({ color: C.leaf2, roughness: .9, flatShading: true })
 ];
 function makeTree(x, z, scale, tint) {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(.13, .19, 1.9, 7),
+    new THREE.CylinderGeometry(.13, .19, 1.9, 16),
     new THREE.MeshStandardMaterial({ color: C.trunk, roughness: 1 })
   );
   trunk.position.y = .95;
@@ -303,7 +317,7 @@ function makeTree(x, z, scale, tint) {
   const mat = leafMats[tint];
   const blobs = [[0, 2.35, 0, 1.05], [-.62, 2.0, .18, .72], [.58, 2.12, -.22, .66], [.1, 2.9, .1, .6]];
   for (const [bx, by, bz, br] of blobs) {
-    const f = new THREE.Mesh(new THREE.IcosahedronGeometry(br, 1), mat);
+    const f = new THREE.Mesh(new THREE.IcosahedronGeometry(br, 2), mat);
     f.position.set(bx, by, bz);
     f.castShadow = true;
     f.receiveShadow = true;
@@ -326,7 +340,7 @@ const trees = [
 // ── lantern
 const lantern = new THREE.Group();
 const post = new THREE.Mesh(
-  new THREE.CylinderGeometry(.07, .09, 3.1, 8),
+  new THREE.CylinderGeometry(.07, .09, 3.1, 16),
   new THREE.MeshStandardMaterial({ color: 0x2f3330, roughness: .8, metalness: .3 })
 );
 post.position.y = 1.55;
@@ -334,7 +348,7 @@ post.castShadow = true;
 lantern.add(post);
 
 const globe = new THREE.Mesh(
-  new THREE.SphereGeometry(.26, 24, 18),
+  new THREE.SphereGeometry(.26, 48, 32),
   new THREE.MeshStandardMaterial({ color: C.gold, emissive: C.gold, emissiveIntensity: 0.85, roughness: .5 })
 );
 globe.position.y = 3.15;
@@ -410,7 +424,7 @@ for (let m = 0; m < 3; m++) {
 }
 
 // ── fireflies
-const flyGeo = new THREE.SphereGeometry(.045, 8, 6);
+const flyGeo = new THREE.SphereGeometry(.045, 12, 10);
 const flyMat = new THREE.MeshBasicMaterial({ color: 0xffe2b0 });
 const flies = [];
 for (let i = 0; i < 26; i++) {
@@ -432,6 +446,7 @@ function resize() {
   camera.position.copy(CAM_HOME).multiplyScalar(zoomOut);
   camera.lookAt(CAM_TARGET);
   camera.updateProjectionMatrix();
+  composer.setSize(w, h);
 }
 window.addEventListener('resize', resize);
 resize();
@@ -471,6 +486,8 @@ function degrade() {
   if (degraded) return;
   degraded = true;
   renderer.setPixelRatio(1);
+  composer.setPixelRatio ? composer.setPixelRatio(1) : null;
+  bloom.enabled = false;
   renderer.shadowMap.enabled = false;
   scene.traverse((o) => { if (o.isMesh) o.castShadow = false; });
   renderer.shadowMap.needsUpdate = true;
@@ -516,7 +533,7 @@ function tick() {
     }
   }
 
-  renderer.render(scene, camera);
+  composer.render();
 
   if (DEBUG) {
     dbgFrames++;
