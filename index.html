@@ -403,7 +403,7 @@ function makeTree(x, z, scale, tint) {
   const mat = leafMats[tint];
   const blobs = [[0, 2.35, 0, 1.05], [-.62, 2.0, .18, .72], [.58, 2.12, -.22, .66], [.1, 2.9, .1, .6]];
   for (const [bx, by, bz, br] of blobs) {
-    const geo = tintByHeight(new THREE.IcosahedronGeometry(br, 2), leafRamp[tint][0], leafRamp[tint][1]);
+    const geo = tintByHeight(new THREE.IcosahedronGeometry(br, 1), leafRamp[tint][0], leafRamp[tint][1]);
     const f = new THREE.Mesh(geo, mat);
     f.position.set(bx, by, bz);
     f.castShadow = true;
