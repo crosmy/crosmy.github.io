@@ -77,7 +77,7 @@
     position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:50;
     display:flex; align-items:center; gap:6px; padding:7px 9px;
     border:1px solid var(--line); border-radius:999px;
-    background:rgba(20,22,26,.82); backdrop-filter:blur(14px);
+    background:rgba(20,22,26,.93);
     box-shadow:0 20px 50px rgba(0,0,0,.55);
   }
   .dock a{display:flex; align-items:center; gap:9px; padding:9px 15px; border-radius:999px;
@@ -443,6 +443,20 @@ window.addEventListener('pointermove', (e) => {
   ptr.ty = (e.clientY / window.innerHeight - .5) * 2;
 });
 
+// ── diagnostics: open /garden/?debug=1
+const DEBUG = new URLSearchParams(location.search).has('debug');
+let dbgEl = null, dbgFrames = 0, dbgLast = performance.now(), dbgFps = 0;
+const gl = renderer.getContext();
+const dbgExt = gl.getExtension('WEBGL_debug_renderer_info');
+const GPU_NAME = dbgExt ? gl.getParameter(dbgExt.UNMASKED_RENDERER_WEBGL) : 'unavailable';
+
+if (DEBUG) {
+  dbgEl = document.createElement('div');
+  dbgEl.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;font:12px/1.6 ui-monospace,Menlo,monospace;color:#d9ba83;background:rgba(0,0,0,.82);padding:10px 12px;border-radius:8px;white-space:pre;pointer-events:none';
+  document.body.appendChild(dbgEl);
+  dbgEl.textContent = 'GPU   ' + GPU_NAME.slice(0, 62) + '\nFPS   ... measuring';
+}
+
 const clock = new THREE.Clock();
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -503,6 +517,22 @@ function tick() {
   }
 
   renderer.render(scene, camera);
+
+  if (DEBUG) {
+    dbgFrames++;
+    const now = performance.now();
+    if (now - dbgLast >= 500) {
+      dbgFps = Math.round(dbgFrames * 1000 / (now - dbgLast));
+      dbgFrames = 0; dbgLast = now;
+      const info = renderer.info.render;
+      dbgEl.textContent =
+        'GPU   ' + GPU_NAME.slice(0, 62) + '\n' +
+        'FPS   ' + dbgFps + '\n' +
+        'calls ' + info.calls + '   tris ' + info.triangles + '\n' +
+        'size  ' + canvas.width + 'x' + canvas.height + '  dpr ' + renderer.getPixelRatio() + '\n' +
+        'shadows ' + (renderer.shadowMap.enabled ? 'on' : 'off');
+    }
+  }
 }
 tick();
 
